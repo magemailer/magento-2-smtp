@@ -1,0 +1,57 @@
+<?php
+/** @var \MageMailer\Smtp\Block\Adminhtml\System\Config\TestSmtp $block */
+$htmlId  = $block->getData('html_id');
+$ajaxUrl = $block->getData('ajax_url');
+?>
+<div id="magemailer-test-smtp-wrap">
+    <input type="email"
+           id="magemailer_test_email"
+           placeholder="<?= $block->escapeHtmlAttr(__('Recipient email')) ?>"
+           style="width:220px;margin-right:8px;vertical-align:middle;"
+    />
+    <button type="button"
+            id="magemailer_test_btn"
+            class="action-default scalable"
+            style="vertical-align:middle;">
+        <span><?= $block->escapeHtml(__('Send Test Email')) ?></span>
+    </button>
+    <span id="magemailer_test_result" style="margin-left:12px;vertical-align:middle;font-weight:600;"></span>
+</div>
+<script>
+require(['jquery'], function ($) {
+    'use strict';
+    $('#magemailer_test_btn').on('click', function () {
+        var email = $('#magemailer_test_email').val().trim();
+        if (!email) {
+            $('#magemailer_test_result').css('color', '#e22626').text('<?= $block->escapeJs(__('Please enter a recipient email.')) ?>');
+            return;
+        }
+        var $btn = $(this);
+        $btn.prop('disabled', true);
+        $('#magemailer_test_result').css('color', '#333').text('<?= $block->escapeJs(__('Sending…')) ?>');
+
+        $.ajax({
+            url: '<?= $block->escapeJs($ajaxUrl) ?>',
+            type: 'POST',
+            dataType: 'json',
+            data: {
+                to: email,
+                form_key: FORM_KEY
+            },
+            success: function (res) {
+                if (res.success) {
+                    $('#magemailer_test_result').css('color', '#006400').text('<?= $block->escapeJs(__('Test email sent successfully!')) ?>');
+                } else {
+                    $('#magemailer_test_result').css('color', '#e22626').text(res.message || '<?= $block->escapeJs(__('Failed.')) ?>');
+                }
+            },
+            error: function () {
+                $('#magemailer_test_result').css('color', '#e22626').text('<?= $block->escapeJs(__('Request failed. Check exception log.')) ?>');
+            },
+            complete: function () {
+                $btn.prop('disabled', false);
+            }
+        });
+    });
+});
+</script>

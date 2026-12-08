@@ -1,0 +1,173 @@
+<?php
+/** @var \MageMailer\Smtp\Block\Adminhtml\Preview\Grid $block */
+$groups = $block->getGroupedTemplates();
+$total  = array_sum(array_map('count', $groups));
+?>
+<style>
+.mm-prev { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; padding: 20px; }
+.mm-prev h2 { margin: 0 0 6px; font-size: 18px; color: #1a1a1a; }
+.mm-prev-search { width: 100%; max-width: 400px; padding: 8px 14px; border: 1px solid #ddd;
+    border-radius: 6px; font-size: 14px; margin-bottom: 20px; box-sizing: border-box; }
+.mm-prev-search:focus { outline: none; border-color: #1976d2; box-shadow: 0 0 0 2px rgba(25,118,210,.15); }
+
+.mm-module { margin-bottom: 24px; }
+.mm-module-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em;
+    color: #888; margin: 0 0 8px; padding: 0 0 6px; border-bottom: 1px solid #f0f0f0; }
+
+.mm-tbl { width: 100%; border-collapse: collapse; background: #fff;
+    border: 1px solid #e0e0e0; border-radius: 8px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,.05); }
+.mm-tbl th { background: #fafafa; font-size: 11px; text-transform: uppercase; letter-spacing: .05em;
+    color: #888; padding: 10px 16px; text-align: left; border-bottom: 1px solid #eee; font-weight: 600; }
+.mm-tbl td { padding: 10px 16px; border-bottom: 1px solid #f5f5f5; font-size: 13px; vertical-align: middle; }
+.mm-tbl tr:last-child td { border-bottom: none; }
+.mm-tbl tr:hover td { background: #fafffe; }
+
+.mm-badge { font-size: 10px; background: #e3f2fd; color: #1565c0; padding: 2px 7px;
+    border-radius: 10px; font-weight: 600; margin-left: 6px; }
+.mm-badge-custom { background: #fff3e0; color: #e65100; }
+
+.mm-btn { display: inline-flex; align-items: center; gap: 5px; padding: 5px 12px;
+    background: #1976d2; color: #fff; border: none; border-radius: 5px; font-size: 12px;
+    font-weight: 600; cursor: pointer; text-decoration: none; transition: background .15s; }
+.mm-btn:hover { background: #1565c0; color: #fff; }
+.mm-id { font-size: 11px; color: #aaa; font-family: monospace; }
+
+.mm-modal-backdrop { display:none; position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:9999; align-items:center; justify-content:center; }
+.mm-modal-backdrop.open { display:flex; }
+.mm-modal { background:#fff; border-radius:10px; width:90vw; max-width:1100px; height:85vh;
+    display:flex; flex-direction:column; box-shadow:0 20px 60px rgba(0,0,0,.3); overflow:hidden; }
+.mm-modal-head { display:flex; align-items:center; justify-content:space-between;
+    padding:14px 20px; border-bottom:1px solid #eee; }
+.mm-modal-head h3 { margin:0; font-size:15px; color:#1a1a1a; }
+.mm-modal-close { background:none; border:none; font-size:22px; cursor:pointer; color:#666;
+    line-height:1; padding:0 4px; border-radius:4px; }
+.mm-modal-close:hover { background:#f5f5f5; }
+.mm-modal-body { flex:1; overflow:hidden; }
+.mm-modal-body iframe { width:100%; height:100%; border:none; }
+.mm-modal-foot { padding:12px 20px; border-top:1px solid #eee; display:flex; gap:10px; align-items:center; }
+.mm-modal-foot select { padding:6px 10px; border:1px solid #ddd; border-radius:5px; font-size:13px; }
+.mm-modal-foot label { font-size:13px; color:#555; }
+</style>
+
+<div class="mm-prev">
+    <h2>Email Template Preview</h2>
+    <p style="color:#888;font-size:13px;margin:0 0 16px;"><?= $total ?> templates across <?= count($groups) ?> modules</p>
+
+    <input type="text" class="mm-prev-search" id="mm-search" placeholder="Search templates…" autocomplete="off"/>
+
+    <?php foreach ($groups as $module => $templates): ?>
+    <div class="mm-module" data-module="<?= htmlspecialchars($module) ?>">
+        <div class="mm-module-title"><?= htmlspecialchars($module) ?></div>
+        <table class="mm-tbl">
+            <thead>
+                <tr>
+                    <th>Template</th>
+                    <th>Identifier</th>
+                    <th style="width:120px">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php foreach ($templates as $tpl): ?>
+                <tr class="mm-row">
+                    <td>
+                        <?= htmlspecialchars($tpl['label']) ?>
+                        <?php if ($tpl['has_custom']): ?>
+                            <span class="mm-badge mm-badge-custom">Customized</span>
+                        <?php endif ?>
+                    </td>
+                    <td class="mm-id"><?= htmlspecialchars($tpl['id']) ?></td>
+                    <td>
+                        <a href="#" class="mm-btn mm-preview-btn"
+                           data-id="<?= htmlspecialchars($tpl['id']) ?>"
+                           data-label="<?= htmlspecialchars($tpl['label']) ?>"
+                           data-url="<?= $block->escapeHtmlAttr($block->getRenderUrl($tpl['id'])) ?>">
+                            ▶ Preview
+                        </a>
+                    </td>
+                </tr>
+                <?php endforeach ?>
+            </tbody>
+        </table>
+    </div>
+    <?php endforeach ?>
+</div>
+
+<!-- Preview modal -->
+<div class="mm-modal-backdrop" id="mm-modal">
+    <div class="mm-modal">
+        <div class="mm-modal-head">
+            <h3 id="mm-modal-title">Template Preview</h3>
+            <button class="mm-modal-close" id="mm-modal-close" title="Close">×</button>
+        </div>
+        <div class="mm-modal-body">
+            <iframe id="mm-modal-iframe" src="about:blank" sandbox="allow-same-origin allow-scripts"></iframe>
+        </div>
+        <div class="mm-modal-foot">
+            <label>Store:</label>
+            <select id="mm-store-select">
+                <?php foreach ($block->getLayout()->createBlock(\Magento\Backend\Block\Store\Switcher::class)->getStores() ?? [] as $store): ?>
+                    <option value="<?= (int)$store->getId() ?>"><?= htmlspecialchars($store->getName()) ?></option>
+                <?php endforeach ?>
+            </select>
+            <button class="mm-btn" id="mm-reload-btn">↺ Reload</button>
+            <span style="margin-left:auto;font-size:11px;color:#ccc" id="mm-modal-id"></span>
+        </div>
+    </div>
+</div>
+
+<script>
+(function () {
+    var currentId = '', currentBaseUrl = '';
+
+    function openPreview(id, label, url) {
+        currentId = id;
+        currentBaseUrl = url.replace(/store_id=\d+/, '');
+        document.getElementById('mm-modal-title').textContent = label;
+        document.getElementById('mm-modal-id').textContent = id;
+        loadFrame(url);
+        document.getElementById('mm-modal').classList.add('open');
+    }
+
+    function loadFrame(url) {
+        var storeId = document.getElementById('mm-store-select').value;
+        var fullUrl = url + (url.indexOf('?') > -1 ? '&' : '?') + 'store_id=' + storeId;
+        document.getElementById('mm-modal-iframe').src = fullUrl;
+    }
+
+    document.querySelectorAll('.mm-preview-btn').forEach(function (btn) {
+        btn.addEventListener('click', function (e) {
+            e.preventDefault();
+            openPreview(this.dataset.id, this.dataset.label, this.dataset.url);
+        });
+    });
+
+    document.getElementById('mm-modal-close').addEventListener('click', function () {
+        document.getElementById('mm-modal').classList.remove('open');
+        document.getElementById('mm-modal-iframe').src = 'about:blank';
+    });
+
+    document.getElementById('mm-modal').addEventListener('click', function (e) {
+        if (e.target === this) {
+            this.classList.remove('open');
+            document.getElementById('mm-modal-iframe').src = 'about:blank';
+        }
+    });
+
+    document.getElementById('mm-reload-btn').addEventListener('click', function () {
+        if (currentId) loadFrame(document.querySelector('[data-id="' + currentId + '"]').dataset.url);
+    });
+
+    // Search
+    document.getElementById('mm-search').addEventListener('input', function () {
+        var q = this.value.toLowerCase().trim();
+        document.querySelectorAll('.mm-row').forEach(function (row) {
+            var text = row.textContent.toLowerCase();
+            row.style.display = (!q || text.includes(q)) ? '' : 'none';
+        });
+        document.querySelectorAll('.mm-module').forEach(function (mod) {
+            var visible = Array.from(mod.querySelectorAll('.mm-row')).some(function (r) { return r.style.display !== 'none'; });
+            mod.style.display = visible ? '' : 'none';
+        });
+    });
+})();
+</script>

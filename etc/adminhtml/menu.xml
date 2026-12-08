@@ -1,0 +1,68 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Backend:etc/menu.xsd">
+    <menu>
+        <add id="MageMailer_Smtp::root"
+             title="MageMailer"
+             module="MageMailer_Smtp"
+             sortOrder="90"
+             parent="Magento_Backend::marketing"
+             resource="MageMailer_Smtp::root"/>
+
+        <add id="MageMailer_Smtp::analytics"
+             title="Analytics"
+             module="MageMailer_Smtp"
+             sortOrder="5"
+             parent="MageMailer_Smtp::root"
+             action="magemailer/analytics/index"
+             resource="MageMailer_Smtp::analytics"/>
+
+        <add id="MageMailer_Smtp::log"
+             title="Email Log"
+             module="MageMailer_Smtp"
+             sortOrder="10"
+             parent="MageMailer_Smtp::root"
+             action="magemailer/log/index"
+             resource="MageMailer_Smtp::log"/>
+
+        <add id="MageMailer_Smtp::clear_logs"
+             title="Clear All Logs"
+             module="MageMailer_Smtp"
+             sortOrder="15"
+             parent="MageMailer_Smtp::root"
+             action="magemailer/log/clearAll"
+             resource="MageMailer_Smtp::log"/>
+
+        <add id="MageMailer_Smtp::blacklist"
+             title="Email Blacklist"
+             module="MageMailer_Smtp"
+             sortOrder="17"
+             parent="MageMailer_Smtp::root"
+             action="magemailer/blacklist/index"
+             resource="MageMailer_Smtp::blacklist"/>
+
+        <add id="MageMailer_Smtp::queue"
+             title="Retry Queue"
+             module="MageMailer_Smtp"
+             sortOrder="18"
+             parent="MageMailer_Smtp::root"
+             action="magemailer/queue/index"
+             resource="MageMailer_Smtp::queue"/>
+
+        <add id="MageMailer_Smtp::preview"
+             title="Template Preview"
+             module="MageMailer_Smtp"
+             sortOrder="19"
+             parent="MageMailer_Smtp::root"
+             action="magemailer/preview/index"
+             resource="MageMailer_Smtp::preview"/>
+
+        <add id="MageMailer_Smtp::config"
+             title="Configuration"
+             module="MageMailer_Smtp"
+             sortOrder="20"
+             parent="MageMailer_Smtp::root"
+             action="adminhtml/system_config/edit/section/magemailer"
+             resource="MageMailer_Smtp::config"/>
+    </menu>
+</config>

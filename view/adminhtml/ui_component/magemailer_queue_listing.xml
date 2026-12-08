@@ -1,0 +1,133 @@
+<?xml version="1.0"?>
+<listing xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="urn:magento:framework:Ui/etc/ui_configuration.xsd">
+
+    <argument name="data" xsi:type="array">
+        <item name="js_config" xsi:type="array">
+            <item name="provider" xsi:type="string">magemailer_queue_listing.magemailer_queue_listing_data_source</item>
+        </item>
+    </argument>
+
+    <settings>
+        <spinner>magemailer_queue_columns</spinner>
+        <deps><dep>magemailer_queue_listing.magemailer_queue_listing_data_source</dep></deps>
+    </settings>
+
+    <dataSource name="magemailer_queue_listing_data_source" component="Magento_Ui/js/grid/provider">
+        <settings>
+            <storageConfig>
+                <param name="indexField" xsi:type="string">queue_id</param>
+            </storageConfig>
+            <updateUrl path="mui/index/render"/>
+        </settings>
+        <aclResource>MageMailer_Smtp::queue</aclResource>
+        <dataProvider class="Magento\Framework\View\Element\UiComponent\DataProvider\DataProvider"
+                      name="magemailer_queue_listing_data_source">
+            <settings>
+                <requestFieldName>queue_id</requestFieldName>
+                <primaryFieldName>queue_id</primaryFieldName>
+            </settings>
+        </dataProvider>
+    </dataSource>
+
+    <listingToolbar name="listing_top">
+        <settings><sticky>true</sticky></settings>
+        <bookmark name="bookmarks"/>
+        <columnsControls name="columns_controls"/>
+        <filters name="listing_filters"/>
+        <massaction name="listing_massaction">
+            <action name="delete">
+                <settings>
+                    <confirm>
+                        <message translate="true">Remove selected queue entries?</message>
+                        <title translate="true">Delete Queue Entries</title>
+                    </confirm>
+                    <url path="magemailer/queue/massDelete"/>
+                    <type>delete</type>
+                    <label translate="true">Delete</label>
+                </settings>
+            </action>
+        </massaction>
+        <paging name="listing_paging"/>
+    </listingToolbar>
+
+    <columns name="magemailer_queue_columns">
+        <selectionsColumn name="ids">
+            <settings><indexField>queue_id</indexField></settings>
+        </selectionsColumn>
+
+        <column name="queue_id">
+            <settings>
+                <filter>textRange</filter>
+                <label translate="true">ID</label>
+                <sorting>desc</sorting>
+            </settings>
+        </column>
+
+        <column name="subject">
+            <settings>
+                <filter>text</filter>
+                <label translate="true">Subject</label>
+            </settings>
+        </column>
+
+        <column name="recipient">
+            <settings>
+                <filter>text</filter>
+                <label translate="true">Recipient</label>
+            </settings>
+        </column>
+
+        <column name="status" class="MageMailer\Smtp\Ui\Component\Listing\Column\QueueStatus">
+            <settings>
+                <filter>select</filter>
+                <options class="MageMailer\Smtp\Model\Config\Source\QueueStatus"/>
+                <label translate="true">Status</label>
+            </settings>
+        </column>
+
+        <column name="attempts">
+            <settings>
+                <label translate="true">Attempts</label>
+            </settings>
+        </column>
+
+        <column name="max_attempts">
+            <settings>
+                <label translate="true">Max</label>
+            </settings>
+        </column>
+
+        <column name="next_retry_at" class="Magento\Ui\Component\Listing\Columns\Date"
+                component="Magento_Ui/js/grid/columns/date">
+            <settings>
+                <filter>dateRange</filter>
+                <dataType>date</dataType>
+                <label translate="true">Next Retry</label>
+            </settings>
+        </column>
+
+        <column name="error_message">
+            <settings>
+                <filter>text</filter>
+                <label translate="true">Last Error</label>
+            </settings>
+        </column>
+
+        <column name="created_at" class="Magento\Ui\Component\Listing\Columns\Date"
+                component="Magento_Ui/js/grid/columns/date">
+            <settings>
+                <filter>dateRange</filter>
+                <dataType>date</dataType>
+                <label translate="true">Created</label>
+            </settings>
+        </column>
+
+        <actionsColumn name="actions" class="MageMailer\Smtp\Ui\Component\Listing\Column\QueueActions">
+            <settings>
+                <indexField>queue_id</indexField>
+                <label translate="true">Actions</label>
+            </settings>
+        </actionsColumn>
+    </columns>
+</listing>

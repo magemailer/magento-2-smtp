@@ -1,0 +1,143 @@
+<?php
+/** @var \MageMailer\Smtp\Block\Adminhtml\Analytics\Dashboard $block */
+$month    = $block->getMonthStats();
+$allTime  = $block->getAllTimeStats();
+$daily    = $block->getDailyStats(14);
+$queue    = $block->getQueueStats();
+$failures = $block->getRecentFailures(5);
+$rate     = $block->getDeliveryRate($month);
+
+$dailyTotals = array_values(array_map(fn($d) => $d['sent'] + $d['failed'], $daily));
+$maxDaily = $dailyTotals ? max(1, max($dailyTotals)) : 1;
+?>
+<style>
+.mm-dash { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; padding: 20px; }
+.mm-cards { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 28px; }
+.mm-card { background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; padding: 20px 24px; min-width: 160px; flex: 1; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+.mm-card__label { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: #888; margin-bottom: 6px; }
+.mm-card__value { font-size: 32px; font-weight: 700; color: #1a1a1a; line-height: 1; }
+.mm-card__sub { font-size: 12px; color: #aaa; margin-top: 4px; }
+.mm-card--green .mm-card__value { color: #2e7d32; }
+.mm-card--red .mm-card__value   { color: #c62828; }
+.mm-card--blue .mm-card__value  { color: #1565c0; }
+.mm-card--orange .mm-card__value{ color: #e65100; }
+
+.mm-section { background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; padding: 20px 24px; margin-bottom: 24px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+.mm-section h3 { margin: 0 0 16px; font-size: 14px; font-weight: 600; color: #333; border-bottom: 1px solid #f0f0f0; padding-bottom: 10px; }
+
+.mm-chart { display: flex; align-items: flex-end; gap: 6px; height: 120px; }
+.mm-bar-wrap { display: flex; flex-direction: column; align-items: center; flex: 1; height: 100%; justify-content: flex-end; }
+.mm-bar-stack { display: flex; flex-direction: column; justify-content: flex-end; width: 100%; border-radius: 3px 3px 0 0; overflow: hidden; }
+.mm-bar-sent   { background: #43a047; }
+.mm-bar-failed { background: #ef5350; }
+.mm-bar-label  { font-size: 9px; color: #aaa; margin-top: 4px; text-align: center; white-space: nowrap; }
+
+.mm-legend { display: flex; gap: 16px; margin-bottom: 12px; font-size: 12px; }
+.mm-legend span { display: flex; align-items: center; gap: 5px; }
+.mm-legend i { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+.mm-legend .dot-sent   { background: #43a047; }
+.mm-legend .dot-failed { background: #ef5350; }
+
+.mm-failures table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.mm-failures th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: #888; padding: 6px 10px; border-bottom: 1px solid #eee; }
+.mm-failures td { padding: 8px 10px; border-bottom: 1px solid #f5f5f5; vertical-align: top; }
+.mm-failures td:last-child { color: #999; font-size: 11px; }
+.mm-empty { color: #bbb; font-size: 13px; text-align: center; padding: 20px 0; }
+</style>
+
+<div class="mm-dash">
+    <h2 style="margin:0 0 20px;font-size:18px;color:#1a1a1a;">📊 MageMailer Analytics</h2>
+
+    <!-- Stats cards — this month -->
+    <p style="font-size:12px;color:#888;margin:0 0 10px;">This month (<?= date('F Y') ?>)</p>
+    <div class="mm-cards">
+        <div class="mm-card">
+            <div class="mm-card__label">Total Emails</div>
+            <div class="mm-card__value"><?= (int)$month['total'] ?></div>
+            <div class="mm-card__sub">All time: <?= number_format((int)$allTime['total']) ?></div>
+        </div>
+        <div class="mm-card mm-card--green">
+            <div class="mm-card__label">Sent</div>
+            <div class="mm-card__value"><?= (int)$month['sent'] ?></div>
+            <div class="mm-card__sub">Delivery rate: <?= $rate ?></div>
+        </div>
+        <div class="mm-card mm-card--red">
+            <div class="mm-card__label">Failed</div>
+            <div class="mm-card__value"><?= (int)$month['failed'] ?></div>
+            <div class="mm-card__sub">All time: <?= number_format((int)$allTime['failed']) ?></div>
+        </div>
+        <div class="mm-card mm-card--orange">
+            <div class="mm-card__label">Blocked</div>
+            <div class="mm-card__value"><?= (int)$month['blocked'] ?></div>
+            <div class="mm-card__sub">By blacklist</div>
+        </div>
+        <div class="mm-card mm-card--blue">
+            <div class="mm-card__label">Queue Pending</div>
+            <div class="mm-card__value"><?= (int)$queue['pending'] ?></div>
+            <div class="mm-card__sub">Perm. failed: <?= (int)$queue['failed_permanent'] ?></div>
+        </div>
+    </div>
+
+    <!-- Daily chart -->
+    <div class="mm-section">
+        <h3>Daily Volume — Last 14 Days</h3>
+        <div class="mm-legend">
+            <span><i class="dot-sent"></i> Sent</span>
+            <span><i class="dot-failed"></i> Failed</span>
+        </div>
+        <div class="mm-chart">
+            <?php foreach ($daily as $date => $d): ?>
+                <?php
+                    $total      = $d['sent'] + $d['failed'];
+                    $pctSent    = $total > 0 ? round($d['sent'] / $maxDaily * 100) : 0;
+                    $pctFailed  = $total > 0 ? round($d['failed'] / $maxDaily * 100) : 0;
+                    $label      = date('d M', strtotime($date));
+                ?>
+                <div class="mm-bar-wrap" title="<?= $label ?>: <?= $d['sent'] ?> sent, <?= $d['failed'] ?> failed">
+                    <div class="mm-bar-stack" style="height:<?= $pctSent + $pctFailed ?>%;">
+                        <div class="mm-bar-failed" style="height:<?= ($total > 0 ? round($d['failed'] / $total * 100) : 0) ?>%;"></div>
+                        <div class="mm-bar-sent"   style="height:<?= ($total > 0 ? round($d['sent'] / $total * 100) : 0) ?>%;"></div>
+                    </div>
+                    <div class="mm-bar-label"><?= date('d', strtotime($date)) ?></div>
+                </div>
+            <?php endforeach; ?>
+        </div>
+    </div>
+
+    <!-- Recent failures -->
+    <div class="mm-section mm-failures">
+        <h3>Recent Failures</h3>
+        <?php if (empty($failures)): ?>
+            <div class="mm-empty">No failed emails — great job! 🎉</div>
+        <?php else: ?>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Subject</th>
+                        <th>Recipient</th>
+                        <th>Error</th>
+                        <th>Time</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php foreach ($failures as $f): ?>
+                        <tr>
+                            <td>
+                                <a href="<?= $block->getUrl('magemailer/log/view', ['log_id' => $f['log_id']]) ?>">
+                                    <?= $block->escapeHtml($f['subject'] ?: '(no subject)') ?>
+                                </a>
+                            </td>
+                            <td><?= $block->escapeHtml($f['recipient']) ?></td>
+                            <td style="color:#c62828;font-size:11px;"><?= $block->escapeHtml(substr($f['error_message'] ?? '', 0, 80)) ?></td>
+                            <td><?= $block->escapeHtml($f['created_at']) ?></td>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        <?php endif; ?>
+    </div>
+
+    <p style="font-size:11px;color:#ccc;text-align:right;margin:0;">
+        MageMailer v1.0.0 — <a href="<?= $block->getUrl('magemailer/log/index') ?>" style="color:#ccc;">View full log →</a>
+    </p>
+</div>

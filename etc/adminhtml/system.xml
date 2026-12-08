@@ -1,0 +1,337 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Config:etc/system_file.xsd">
+    <system>
+        <tab id="magemailer" translate="label" sortOrder="200">
+            <label>MageMailer</label>
+        </tab>
+
+        <section id="magemailer" translate="label" sortOrder="10"
+                 showInDefault="1" showInWebsite="1" showInStore="1">
+            <tab>magemailer</tab>
+            <label>MageMailer</label>
+            <resource>MageMailer_Smtp::config</resource>
+
+            <!-- General -->
+            <group id="general" translate="label" sortOrder="10"
+                   showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>General</label>
+
+                <field id="enabled" translate="label" type="select" sortOrder="10"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Enable MageMailer</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+
+                <field id="log_enabled" translate="label comment" type="select" sortOrder="20"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Enable Email Logging</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>Log every outgoing email with status, recipient, subject and body.</comment>
+                </field>
+
+                <field id="log_retention_days" translate="label comment" type="text" sortOrder="30"
+                       showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Log Retention (days)</label>
+                    <comment>Logs older than this many days are deleted by daily cron. Default: 30.</comment>
+                    <validate>required-entry validate-number validate-greater-than-zero</validate>
+                </field>
+
+                <field id="bcc_archive" translate="label comment" type="text" sortOrder="40"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>BCC Archive Address</label>
+                    <comment>Every outgoing email is silently BCC'd to this address. Leave blank to disable.</comment>
+                    <validate>validate-email</validate>
+                </field>
+            </group>
+
+            <!-- Email Queue -->
+            <group id="queue" translate="label comment" sortOrder="35"
+                   showInDefault="1" showInWebsite="0" showInStore="0">
+                <label>Email Queue &amp; Auto-Retry</label>
+                <comment>When enabled, failed emails are queued and automatically retried with exponential backoff (5m → 30m → 2h → 24h). Requires SMTP to be enabled.</comment>
+
+                <field id="enabled" translate="label comment" type="select" sortOrder="10"
+                       showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Enable Queue</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>Failed SMTP emails are stored and retried automatically every 5 minutes by cron.</comment>
+                </field>
+
+                <field id="max_attempts" translate="label comment" type="text" sortOrder="20"
+                       showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Max Retry Attempts</label>
+                    <comment>Default: 5 (last attempt at ~27 hours after first failure).</comment>
+                    <validate>validate-number validate-greater-than-zero</validate>
+                    <depends><field id="enabled">1</field></depends>
+                </field>
+            </group>
+
+            <!-- SMTP — per store-view -->
+            <group id="smtp" translate="label" sortOrder="20"
+                   showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>SMTP Settings</label>
+
+                <field id="enabled" translate="label comment" type="select" sortOrder="10"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Enable Custom SMTP</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>Override Magento's default sendmail with a custom SMTP server. Configurable per store view.</comment>
+                </field>
+
+                <field id="provider" translate="label comment" type="select" sortOrder="20"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Provider Preset</label>
+                    <source_model>MageMailer\Smtp\Model\Config\Source\SmtpProvider</source_model>
+                    <comment>Selecting a preset auto-fills host, port, SSL and auth below.</comment>
+                    <depends><field id="enabled">1</field></depends>
+                </field>
+
+                <field id="host" translate="label" type="text" sortOrder="30"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>SMTP Host</label>
+                    <validate>required-entry</validate>
+                    <depends><field id="enabled">1</field></depends>
+                </field>
+
+                <field id="port" translate="label" type="text" sortOrder="40"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>SMTP Port</label>
+                    <validate>required-entry validate-number</validate>
+                    <depends><field id="enabled">1</field></depends>
+                </field>
+
+                <field id="auth" translate="label" type="select" sortOrder="50"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Authentication</label>
+                    <source_model>MageMailer\Smtp\Model\Config\Source\SmtpAuth</source_model>
+                    <depends><field id="enabled">1</field></depends>
+                </field>
+
+                <field id="ssl" translate="label" type="select" sortOrder="60"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>SSL / Encryption</label>
+                    <source_model>MageMailer\Smtp\Model\Config\Source\SmtpSsl</source_model>
+                    <depends><field id="enabled">1</field></depends>
+                </field>
+
+                <field id="username" translate="label" type="text" sortOrder="70"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Username</label>
+                    <depends><field id="enabled">1</field></depends>
+                </field>
+
+                <field id="password" translate="label" type="obscure" sortOrder="80"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Password</label>
+                    <backend_model>Magento\Config\Model\Config\Backend\Encrypted</backend_model>
+                    <depends><field id="enabled">1</field></depends>
+                </field>
+
+                <field id="from_name" translate="label comment" type="text" sortOrder="90"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Override From Name</label>
+                    <comment>Leave blank to use the store's configured sender name.</comment>
+                    <depends><field id="enabled">1</field></depends>
+                </field>
+
+                <field id="from_email" translate="label comment" type="text" sortOrder="100"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Override From Email</label>
+                    <comment>Leave blank to use the store's configured sender email.</comment>
+                    <validate>validate-email</validate>
+                    <depends><field id="enabled">1</field></depends>
+                </field>
+
+                <field id="timeout" translate="label comment" type="text" sortOrder="110"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Connection Timeout (seconds)</label>
+                    <comment>Default: 30</comment>
+                    <validate>validate-number</validate>
+                    <depends><field id="enabled">1</field></depends>
+                </field>
+
+                <field id="test_connection" translate="label" type="button" sortOrder="120"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Test SMTP Connection</label>
+                    <frontend_model>MageMailer\Smtp\Block\Adminhtml\System\Config\TestSmtp</frontend_model>
+                    <depends><field id="enabled">1</field></depends>
+                </field>
+            </group>
+
+            <!-- SMTP Fallback — per store-view -->
+            <group id="smtp_fallback" translate="label comment" sortOrder="22"
+                   showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>SMTP Fallback Server</label>
+                <comment>If the primary SMTP fails, MageMailer immediately retries through this server before queuing. Requires primary SMTP to be enabled.</comment>
+
+                <field id="enabled" translate="label comment" type="select" sortOrder="10"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Enable Fallback SMTP</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>Automatic failover to this server when the primary SMTP is unreachable or returns an error.</comment>
+                </field>
+
+                <field id="provider" translate="label comment" type="select" sortOrder="20"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Provider Preset</label>
+                    <source_model>MageMailer\Smtp\Model\Config\Source\SmtpProvider</source_model>
+                    <depends><field id="enabled">1</field></depends>
+                </field>
+
+                <field id="host" translate="label" type="text" sortOrder="30"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>SMTP Host</label>
+                    <validate>required-entry</validate>
+                    <depends><field id="enabled">1</field></depends>
+                </field>
+
+                <field id="port" translate="label" type="text" sortOrder="40"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>SMTP Port</label>
+                    <validate>required-entry validate-number</validate>
+                    <depends><field id="enabled">1</field></depends>
+                </field>
+
+                <field id="auth" translate="label" type="select" sortOrder="50"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Authentication</label>
+                    <source_model>MageMailer\Smtp\Model\Config\Source\SmtpAuth</source_model>
+                    <depends><field id="enabled">1</field></depends>
+                </field>
+
+                <field id="ssl" translate="label" type="select" sortOrder="60"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>SSL / Encryption</label>
+                    <source_model>MageMailer\Smtp\Model\Config\Source\SmtpSsl</source_model>
+                    <depends><field id="enabled">1</field></depends>
+                </field>
+
+                <field id="username" translate="label" type="text" sortOrder="70"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Username</label>
+                    <depends><field id="enabled">1</field></depends>
+                </field>
+
+                <field id="password" translate="label" type="obscure" sortOrder="80"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Password</label>
+                    <backend_model>Magento\Config\Model\Config\Backend\Encrypted</backend_model>
+                    <depends><field id="enabled">1</field></depends>
+                </field>
+
+                <field id="timeout" translate="label comment" type="text" sortOrder="90"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Connection Timeout (seconds)</label>
+                    <comment>Default: 30</comment>
+                    <validate>validate-number</validate>
+                    <depends><field id="enabled">1</field></depends>
+                </field>
+            </group>
+
+            <!-- OAuth2 — per store-view -->
+            <group id="oauth2" translate="label comment" sortOrder="25"
+                   showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>OAuth2 / Modern Auth</label>
+                <comment>Use OAuth2 (XOAUTH2) instead of a password for Gmail / Google Workspace or Office 365. When enabled, the SMTP password is ignored.</comment>
+
+                <field id="enabled" translate="label comment" type="select" sortOrder="10"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Enable OAuth2</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>Requires SMTP to be enabled. The SMTP host and port still apply; only authentication changes.</comment>
+                </field>
+
+                <field id="provider" translate="label" type="select" sortOrder="20"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>OAuth2 Provider</label>
+                    <source_model>MageMailer\Smtp\Model\Config\Source\Oauth2Provider</source_model>
+                    <depends><field id="enabled">1</field></depends>
+                </field>
+
+                <!-- Google -->
+                <field id="google_client_id" translate="label comment" type="text" sortOrder="30"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Google Client ID</label>
+                    <comment>From Google Cloud Console → OAuth 2.0 Client ID.</comment>
+                    <depends><field id="enabled">1</field></depends>
+                </field>
+
+                <field id="google_client_secret" translate="label" type="obscure" sortOrder="40"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Google Client Secret</label>
+                    <backend_model>Magento\Config\Model\Config\Backend\Encrypted</backend_model>
+                    <depends><field id="enabled">1</field></depends>
+                </field>
+
+                <field id="google_refresh_token" translate="label comment" type="obscure" sortOrder="50"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Google Refresh Token</label>
+                    <comment>Obtain via OAuth2 playground or your own flow with scope: https://mail.google.com/</comment>
+                    <backend_model>Magento\Config\Model\Config\Backend\Encrypted</backend_model>
+                    <depends><field id="enabled">1</field></depends>
+                </field>
+
+                <field id="google_email" translate="label comment" type="text" sortOrder="60"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Google Account Email</label>
+                    <comment>The Gmail / Workspace address used to send. Must match the SMTP username.</comment>
+                    <validate>validate-email</validate>
+                    <depends><field id="enabled">1</field></depends>
+                </field>
+
+                <!-- Microsoft -->
+                <field id="ms_tenant_id" translate="label comment" type="text" sortOrder="70"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Microsoft Tenant ID</label>
+                    <comment>Azure Active Directory → Overview → Tenant ID (Directory ID).</comment>
+                    <depends><field id="enabled">1</field></depends>
+                </field>
+
+                <field id="ms_client_id" translate="label comment" type="text" sortOrder="80"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Microsoft Client ID</label>
+                    <comment>App Registration → Application (client) ID.</comment>
+                    <depends><field id="enabled">1</field></depends>
+                </field>
+
+                <field id="ms_client_secret" translate="label" type="obscure" sortOrder="90"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Microsoft Client Secret</label>
+                    <backend_model>Magento\Config\Model\Config\Backend\Encrypted</backend_model>
+                    <depends><field id="enabled">1</field></depends>
+                </field>
+
+                <field id="ms_email" translate="label comment" type="text" sortOrder="100"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Microsoft Sender Email</label>
+                    <comment>The Office 365 / Outlook address used to send (smtp.username must match).</comment>
+                    <validate>validate-email</validate>
+                    <depends><field id="enabled">1</field></depends>
+                </field>
+            </group>
+
+            <!-- Developer Mode -->
+            <group id="developer" translate="label comment" sortOrder="30"
+                   showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>Developer / Staging Mode</label>
+                <comment>Intercept emails before delivery. Ideal for staging environments.</comment>
+
+                <field id="mode_enabled" translate="label comment" type="select" sortOrder="10"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Enable Developer Mode</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>When enabled, emails are logged but NOT delivered — unless the recipient is in the whitelist below.</comment>
+                </field>
+
+                <field id="whitelist" translate="label comment" type="textarea" sortOrder="20"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Delivery Whitelist</label>
+                    <comment>One email address per line. Only these addresses receive real emails in developer mode. All others are logged but not sent.</comment>
+                    <depends><field id="mode_enabled">1</field></depends>
+                </field>
+            </group>
+
+        </section>
+    </system>
+</config>

@@ -1,0 +1,113 @@
+<?php
+/** @var \MageMailer\Smtp\Block\Adminhtml\Log\View $block */
+$log = $block->getLog();
+if (!$log) return;
+
+$statusColors = ['sent' => '#1a7c2f', 'failed' => '#b30000', 'pending' => '#996600', 'blocked' => '#7b1fa2', 'queued' => '#1565c0'];
+$statusColor  = $statusColors[$log->getStatus()] ?? '#333';
+?>
+<div class="admin__page-nav-wrap" style="max-width:1100px;margin:20px auto;font-family:sans-serif">
+
+    <div style="background:#fff;border:1px solid #ddd;border-radius:6px;padding:24px 32px;margin-bottom:20px">
+        <h2 style="margin:0 0 20px;font-size:1.4rem">
+            Email Log #<?= (int) $log->getLogId() ?>
+            <span style="font-size:.9rem;color:<?= $statusColor ?>;margin-left:12px;font-weight:600">
+                <?= strtoupper((string) $log->getStatus()) ?>
+            </span>
+        </h2>
+
+        <table style="width:100%;border-collapse:collapse;font-size:.95rem">
+            <?php foreach ([
+                'Subject'    => $log->getSubject(),
+                'From'       => $log->getSender(),
+                'To'         => $log->getRecipient(),
+                'CC'         => $log->getCc(),
+                'BCC'        => $log->getBcc(),
+                'SMTP Host'  => $log->getSmtpHost(),
+                'Message-ID' => $log->getMessageId(),
+                'Created At' => $log->getCreatedAt(),
+                'Sent At'    => $log->getSentAt(),
+            ] as $label => $value): if (!$value) continue; ?>
+            <tr style="border-bottom:1px solid #f0f0f0">
+                <td style="padding:10px 16px 10px 0;color:#666;width:140px;white-space:nowrap;font-weight:600">
+                    <?= htmlspecialchars($label) ?>
+                </td>
+                <td style="padding:10px 0;word-break:break-word">
+                    <?= htmlspecialchars((string) $value) ?>
+                </td>
+            </tr>
+            <?php endforeach ?>
+
+            <?php if ($log->getErrorMessage()): ?>
+            <tr style="border-bottom:1px solid #f0f0f0">
+                <td style="padding:10px 16px 10px 0;color:#b30000;width:140px;font-weight:600">Error</td>
+                <td style="padding:10px 0;color:#b30000;word-break:break-word">
+                    <?= htmlspecialchars((string) $log->getErrorMessage()) ?>
+                </td>
+            </tr>
+            <?php endif ?>
+        </table>
+    </div>
+
+    <?php if ($log->getAttachments()): ?>
+    <?php $attachments = json_decode($log->getAttachments(), true) ?: []; ?>
+    <div style="background:#fff;border:1px solid #ddd;border-radius:6px;padding:24px 32px;margin-bottom:20px">
+        <h3 style="margin:0 0 12px;font-size:1rem;color:#333">Attachments (<?= count($attachments) ?>)</h3>
+        <table style="font-size:.9rem;border-collapse:collapse;width:100%">
+            <tr style="color:#888;font-size:.8rem">
+                <td style="padding:4px 12px 4px 0;font-weight:600">Filename</td>
+                <td style="padding:4px 12px 4px 0;font-weight:600">Type</td>
+                <td style="padding:4px 0;font-weight:600">Size</td>
+            </tr>
+            <?php foreach ($attachments as $att): ?>
+            <tr style="border-top:1px solid #f0f0f0">
+                <td style="padding:6px 12px 6px 0"><?= htmlspecialchars($att['filename']) ?></td>
+                <td style="padding:6px 12px 6px 0;color:#666"><?= htmlspecialchars($att['type']) ?></td>
+                <td style="padding:6px 0;color:#666"><?= round($att['size'] / 1024, 1) ?> KB</td>
+            </tr>
+            <?php endforeach ?>
+        </table>
+    </div>
+    <?php endif ?>
+
+    <?php if ($log->getBodyHtml()): ?>
+    <div style="background:#fff;border:1px solid #ddd;border-radius:6px;padding:24px 32px;margin-bottom:20px">
+        <h3 style="margin:0 0 16px;font-size:1rem;color:#333">Email Body (HTML Preview)</h3>
+        <iframe srcdoc="<?= htmlspecialchars((string) $log->getBodyHtml()) ?>"
+                style="width:100%;min-height:400px;border:1px solid #eee;border-radius:4px"
+                sandbox="allow-same-origin"></iframe>
+    </div>
+    <?php elseif ($log->getBodyText()): ?>
+    <div style="background:#fff;border:1px solid #ddd;border-radius:6px;padding:24px 32px;margin-bottom:20px">
+        <h3 style="margin:0 0 16px;font-size:1rem;color:#333">Email Body (Plain Text)</h3>
+        <pre style="background:#f8f8f8;padding:16px;border-radius:4px;white-space:pre-wrap;font-size:.9rem">
+<?= htmlspecialchars((string) $log->getBodyText()) ?>
+        </pre>
+    </div>
+    <?php endif ?>
+
+    <?php if ($log->getHeaders()): ?>
+    <div style="background:#fff;border:1px solid #ddd;border-radius:6px;padding:24px 32px;margin-bottom:20px">
+        <h3 style="margin:0 0 16px;font-size:1rem;color:#333">Raw Headers</h3>
+        <pre style="background:#f8f8f8;padding:16px;border-radius:4px;white-space:pre-wrap;font-size:.85rem;overflow:auto">
+<?php
+$headers = json_decode((string) $log->getHeaders(), true) ?? [];
+foreach ($headers as $k => $v) {
+    echo htmlspecialchars("$k: $v") . "\n";
+}
+?>
+        </pre>
+    </div>
+    <?php endif ?>
+
+    <div style="margin-top:16px">
+        <a href="<?= $block->getUrl('magemailer/log/resend', ['log_id' => $log->getLogId()]) ?>"
+           style="background:#1979c3;color:#fff;padding:10px 20px;border-radius:4px;text-decoration:none;margin-right:10px"
+           onclick="return confirm('Resend this email?')">Resend</a>
+        <a href="<?= $block->getUrl('magemailer/log/delete', ['log_id' => $log->getLogId()]) ?>"
+           style="background:#b30000;color:#fff;padding:10px 20px;border-radius:4px;text-decoration:none;margin-right:10px"
+           onclick="return confirm('Delete this log entry?')">Delete</a>
+        <a href="<?= $block->getUrl('magemailer/log/index') ?>"
+           style="color:#1979c3;padding:10px 20px;text-decoration:none">← Back to Log</a>
+    </div>
+</div>
