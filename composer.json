@@ -1,0 +1,44 @@
+{
+    "name": "magemailer/module-smtp",
+    "description": "MageMailer — Smart SMTP & Email Logger for Magento 2. Configure any SMTP provider, log every outgoing email, resend failures, and monitor delivery from the admin panel.",
+    "type": "magento2-module",
+    "version": "1.0.0",
+    "license": "OSL-3.0",
+    "homepage": "https://github.com/magemailer/magento-2-smtp",
+    "support": {
+        "issues": "https://github.com/magemailer/magento-2-smtp/issues",
+        "source": "https://github.com/magemailer/magento-2-smtp"
+    },
+    "authors": [
+        {
+            "name": "MageMailer",
+            "homepage": "https://github.com/magemailer",
+            "role": "Developer"
+        }
+    ],
+    "keywords": [
+        "magento2",
+        "smtp",
+        "email",
+        "mailer",
+        "email-log",
+        "magento2-module",
+        "magemailer"
+    ],
+    "require": {
+        "php": ">=8.1",
+        "magento/framework": ">=103.0.7",
+        "magento/module-backend": ">=102.0.0",
+        "magento/module-config": ">=101.0.0",
+        "magento/module-store": ">=101.0.0",
+        "magento/module-ui": ">=101.1.0"
+    },
+    "autoload": {
+        "files": [
+            "registration.php"
+        ],
+        "psr-4": {
+            "MageMailer\\Smtp\\": ""
+        }
+    }
+}

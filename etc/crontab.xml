@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Cron:etc/crontab.xsd">
+    <group id="default">
+        <job name="magemailer_clean_logs"
+             instance="MageMailer\Smtp\Cron\CleanLogs"
+             method="execute">
+            <schedule>0 2 * * *</schedule>
+        </job>
+        <job name="magemailer_retry_queue"
+             instance="MageMailer\Smtp\Cron\RetryQueue"
+             method="execute">
+            <schedule>*/5 * * * *</schedule>
+        </job>
+    </group>
+</config>

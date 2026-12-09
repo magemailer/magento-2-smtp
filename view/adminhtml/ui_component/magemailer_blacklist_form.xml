@@ -1,0 +1,73 @@
+<?xml version="1.0"?>
+<form xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Ui:etc/ui_configuration.xsd">
+
+    <argument name="data" xsi:type="array">
+        <item name="js_config" xsi:type="array">
+            <item name="provider" xsi:type="string">magemailer_blacklist_form.magemailer_blacklist_form_data_source</item>
+        </item>
+        <item name="label" xsi:type="string" translate="true">Blacklist Entry</item>
+        <item name="template" xsi:type="string">templates/form/collapsible</item>
+    </argument>
+
+    <settings>
+        <namespace>magemailer_blacklist_form</namespace>
+        <dataScope>data</dataScope>
+        <deps>
+            <dep>magemailer_blacklist_form.magemailer_blacklist_form_data_source</dep>
+        </deps>
+    </settings>
+
+    <dataSource name="magemailer_blacklist_form_data_source">
+        <argument name="data" xsi:type="array">
+            <item name="js_config" xsi:type="array">
+                <item name="component" xsi:type="string">Magento_Ui/js/form/provider</item>
+            </item>
+        </argument>
+        <settings>
+            <submitUrl path="magemailer/blacklist/save"/>
+        </settings>
+        <dataProvider class="Magento\Framework\View\Element\UiComponent\DataProvider\DataProvider"
+                      name="magemailer_blacklist_form_data_source">
+            <settings>
+                <requestFieldName>blacklist_id</requestFieldName>
+                <primaryFieldName>blacklist_id</primaryFieldName>
+            </settings>
+        </dataProvider>
+    </dataSource>
+
+    <htmlContent name="page_actions_toolbar">
+        <block class="Magento\Backend\Block\Widget\Form\Element\Dependence" name="magemailer_blacklist_form_dependence"/>
+    </htmlContent>
+
+    <fieldset name="general">
+        <settings>
+            <label translate="true">Add Email to Blacklist</label>
+        </settings>
+
+        <field name="blacklist_id" formElement="input">
+            <settings>
+                <dataType>text</dataType>
+                <visible>false</visible>
+            </settings>
+        </field>
+
+        <field name="email" formElement="input">
+            <settings>
+                <dataType>text</dataType>
+                <label translate="true">Email Address</label>
+                <validation>
+                    <rule name="required-entry" xsi:type="boolean">true</rule>
+                    <rule name="validate-email" xsi:type="boolean">true</rule>
+                </validation>
+            </settings>
+        </field>
+
+        <field name="reason" formElement="textarea">
+            <settings>
+                <dataType>text</dataType>
+                <label translate="true">Reason (optional)</label>
+            </settings>
+        </field>
+    </fieldset>
+</form>
